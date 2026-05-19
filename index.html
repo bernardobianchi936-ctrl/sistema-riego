@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Riego por Aspersión</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --white: #FAFAF8;
+    --sand: #C9B99A;
+    --sand-light: #E8DDD0;
+    --sand-dark: #A8936E;
+    --gray-light: #EBEBEB;
+    --gray-mid: #D0CECA;
+    --gray-dark: #6B6860;
+    --charcoal: #2A2825;
+    --accent: #8FA882;
+    --accent-warm: #B8976A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    background: var(--white);
+    color: var(--charcoal);
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: rgba(250,250,248,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(201,185,154,0.3);
+    transition: all 0.4s ease;
+  }
+  nav .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.15em;
+    color: var(--sand-dark);
+    text-transform: uppercase;
+  }
+  nav ul {
+    display: flex; gap: 2.2rem; list-style: none;
+  }
+  nav ul a {
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gray-dark);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  nav ul a:hover { color: var(--sand-dark); }
+
+  /* ── HERO ── */
+  #hero {
+    position: relative;
+    height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    overflow: hidden;
+  }
+  #hero-video {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    z-index: 0;
+  }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(42,40,37,0.55) 0%,
+      rgba(42,40,37,0.4) 50%,
+      rgba(42,40,37,0.75) 100%
+    );
+    z-index: 1;
+  }
+  .hero-content {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 1.2rem;
+    padding: 2rem;
+  }
+  .hero-tag {
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--sand);
+    border: 1px solid rgba(201,185,154,0.5);
+    padding: 0.4rem 1.2rem;
+    border-radius: 2rem;
+    backdrop-filter: blur(8px);
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 7vw, 6.5rem);
+    font-weight: 300;
+    color: var(--white);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--sand);
+  }
+  .hero-subtitle {
+    font-size: 0.8rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(250,250,248,0.75);
+    margin-top: 0.4rem;
+  }
+  .hero-divider {
+    width: 60px; height: 1px;
+    background: var(--sand);
+    margin: 0.8rem auto;
+  }
+  .hero-meta {
+    display: flex; flex-direction: column; gap: 0.5rem;
+    align-items: center;
+  }
+  .hero-meta p {
+    font-size: 0.78rem;
+    color: rgba(250,250,248,0.8);
+    letter-spacing: 0.05em;
+  }
+  .hero-meta .names {
+    font-size: 0.72rem;
+    color: var(--sand-light);
+    line-height: 1.7;
+  }
+  .hero-meta .materia {
+    font-size: 0.75rem;
+    color: rgba(250,250,248,0.7);
+    font-style: italic;
+  }
+  .scroll-cue {
+    position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    z-index: 2;
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  }
+  .scroll-cue span {
+    font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(250,250,248,0.5);
+  }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, rgba(201,185,154,0.8), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.2); }
+  }
+
+  /* ── SECTIONS ── */
+  section { padding: 6rem 0; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 3rem; }
+  .container-wide { max-width: 1400px; margin: 0 auto; padding: 0 3rem; }
+
+  .section-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--sand-dark);
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.2rem, 4vw, 3.5rem);
+    font-weight: 300;
+    color: var(--charcoal);
+    line-height: 1.15;
+  }
+  .section-title em { font-style: italic; color: var(--sand-dark); }
+  .section-divider {
+    width: 50px; height: 2px;
+    background: var(--sand);
+    margin: 1.5rem 0;
+  }
+  .section-body {
+    font-size: 1rem; line-height: 1.85;
+    color: var(--gray-dark); max-width: 680px;
+  }
+
+  /* ── INTRO ── */
+  #intro { background: var(--white); }
+  .intro-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 5rem; align-items: center;
+  }
+  .intro-image-wrap {
+    position: relative;
+  }
+  .intro-image-wrap img {
+    width: 100%; height: 480px;
+    object-fit: cover;
+    border-radius: 2px;
+  }
+  .intro-badge {
+    position: absolute; bottom: -1.5rem; left: -1.5rem;
+    background: var(--sand);
+    padding: 1.5rem 2rem;
+    border-radius: 2px;
+  }
+  .intro-badge .num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem; font-weight: 300;
+    color: var(--white);
+    line-height: 1;
+  }
+  .intro-badge p {
+    font-size: 0.65rem; letter-spacing: 0.15em;
+    text-transform: uppercase; color: rgba(255,255,255,0.8);
+  }
+
+  /* ── FUNCIONAMIENTO ── */
+  #funcionamiento { background: var(--gray-light); }
+  .func-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 2px; margin-top: 3rem;
+  }
+  .func-card {
+    background: var(--white);
+    padding: 2.5rem 2rem;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .func-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.06);
+  }
+  .func-icon {
+    font-size: 2rem; margin-bottom: 1.2rem;
+  }
+  .func-card h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem; font-weight: 400;
+    margin-bottom: 0.8rem; color: var(--charcoal);
+  }
+  .func-card p { font-size: 0.88rem; line-height: 1.75; color: var(--gray-dark); }
+
+  /* ── COMPONENTES ── */
+  #componentes { background: var(--white); }
+  .comp-list {
+    margin-top: 3rem;
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+  .comp-item {
+    display: flex; gap: 1.2rem;
+    padding: 1.5rem;
+    border: 1px solid var(--gray-mid);
+    border-radius: 2px;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .comp-item:hover {
+    border-color: var(--sand);
+    background: var(--sand-light);
+  }
+  .comp-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem; font-weight: 300; color: var(--sand);
+    min-width: 2.5rem; line-height: 1;
+  }
+  .comp-item h4 {
+    font-size: 0.95rem; font-weight: 500;
+    color: var(--charcoal); margin-bottom: 0.4rem;
+  }
+  .comp-item p { font-size: 0.82rem; color: var(--gray-dark); line-height: 1.6; }
+
+  /* ── IMAGE ALUSIVA ── */
+  #imagen-alusiva {
+    background: var(--charcoal);
+    padding: 0;
+    position: relative; overflow: hidden;
+  }
+  .alusiva-wrap {
+    position: relative; height: 70vh;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .alusiva-wrap img {
+    width: 100%; height: 100%; object-fit: cover;
+    opacity: 0.35;
+  }
+  .alusiva-text {
+    position: absolute; text-align: center;
+    padding: 2rem;
+  }
+  .alusiva-text h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 5vw, 5rem);
+    font-weight: 300; color: var(--white);
+    line-height: 1.1;
+  }
+  .alusiva-text h2 em { font-style: italic; color: var(--sand); }
+  .alusiva-text p {
+    color: rgba(250,250,248,0.65);
+    font-size: 0.9rem; max-width: 600px;
+    margin: 1.5rem auto 0; line-height: 1.8;
+  }
+
+  /* ── TIPOS ── */
+  #tipos { background: var(--white); }
+  .tipos-intro { margin-bottom: 4rem; }
+
+  /* ── SYSTEM CARDS ── */
+  .system-section { padding: 5rem 0; }
+  .system-section:nth-child(even) { background: var(--sand-light); }
+  .system-section:nth-child(odd) { background: var(--white); }
+  .system-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 5rem; align-items: center;
+  }
+  .system-grid.reverse { direction: rtl; }
+  .system-grid.reverse > * { direction: ltr; }
+  .system-image img {
+    width: 100%; height: 400px;
+    object-fit: cover; border-radius: 2px;
+  }
+  .system-tag {
+    font-size: 0.65rem; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--sand-dark);
+    margin-bottom: 0.8rem;
+  }
+  .system-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.4rem; font-weight: 300;
+    color: var(--charcoal); line-height: 1.2;
+    margin-bottom: 1.5rem;
+  }
+  .system-desc { font-size: 0.9rem; line-height: 1.85; color: var(--gray-dark); }
+  .system-features {
+    margin-top: 1.5rem; list-style: none;
+    display: flex; flex-direction: column; gap: 0.6rem;
+  }
+  .system-features li {
+    font-size: 0.82rem; color: var(--gray-dark);
+    display: flex; gap: 0.8rem; align-items: flex-start;
+  }
+  .system-features li::before {
+    content: '—'; color: var(--sand);
+    flex-shrink: 0;
+  }
+
+  /* ── POWER ROLL highlight ── */
+  .powerroll-section {
+    padding: 6rem 0;
+    background: linear-gradient(135deg, var(--charcoal) 0%, #3d3a35 100%);
+    position: relative; overflow: hidden;
+  }
+  .powerroll-section::before {
+    content: '';
+    position: absolute; top: -50%; right: -20%;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,185,154,0.08) 0%, transparent 70%);
+  }
+  .powerroll-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 5rem; align-items: center;
+    position: relative; z-index: 1;
+  }
+  .powerroll-image img {
+    width: 100%; height: 420px;
+    object-fit: cover; border-radius: 2px;
+    opacity: 0.9;
+  }
+  .powerroll-content .system-tag { color: var(--sand); }
+  .powerroll-content .system-title { color: var(--white); }
+  .powerroll-content .system-desc { color: rgba(250,250,248,0.7); }
+  .powerroll-content .system-features li { color: rgba(250,250,248,0.7); }
+  .powerroll-content .system-features li::before { color: var(--sand); }
+
+  /* ── RECOMENDACIONES ── */
+  #recomendaciones { background: var(--gray-light); }
+  .rec-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 2rem; margin-top: 3rem;
+  }
+  .rec-card {
+    background: var(--white); padding: 2rem;
+    border-top: 3px solid var(--sand);
+  }
+  .rec-card h4 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem; color: var(--charcoal);
+    margin-bottom: 1rem;
+  }
+  .rec-card ul { list-style: none; }
+  .rec-card ul li {
+    font-size: 0.83rem; color: var(--gray-dark);
+    line-height: 1.7; padding: 0.4rem 0;
+    border-bottom: 1px solid var(--gray-light);
+  }
+  .rec-card ul li:last-child { border-bottom: none; }
+
+  /* ── PRECIOS ── */
+  #precios { background: var(--white); }
+  .price-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem; margin-top: 3rem;
+  }
+  .price-card {
+    border: 1px solid var(--gray-mid);
+    padding: 2.5rem 2rem; text-align: center;
+    transition: all 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .price-card.featured {
+    border-color: var(--sand);
+    background: var(--sand-light);
+  }
+  .price-card.featured::before {
+    content: 'Más popular';
+    position: absolute; top: 1rem; right: -2rem;
+    background: var(--sand-dark); color: white;
+    font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.3rem 3rem;
+    transform: rotate(45deg);
+  }
+  .price-card:hover {
+    border-color: var(--sand-dark);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.07);
+  }
+  .price-type {
+    font-size: 0.65rem; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--sand-dark);
+    margin-bottom: 0.8rem;
+  }
+  .price-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem; color: var(--charcoal);
+    margin-bottom: 1.5rem;
+  }
+  .price-amount {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.8rem; font-weight: 300;
+    color: var(--sand-dark); line-height: 1;
+  }
+  .price-unit {
+    font-size: 0.75rem; color: var(--gray-dark); margin-bottom: 1.5rem;
+  }
+  .price-features {
+    list-style: none; text-align: left;
+    border-top: 1px solid var(--gray-mid); padding-top: 1.5rem;
+  }
+  .price-features li {
+    font-size: 0.8rem; color: var(--gray-dark);
+    padding: 0.35rem 0; display: flex; gap: 0.5rem;
+  }
+  .price-features li::before { content: '✓'; color: var(--accent); }
+  .price-source {
+    font-size: 0.7rem; color: var(--gray-dark);
+    margin-top: 3rem; padding-top: 1.5rem;
+    border-top: 1px solid var(--gray-mid);
+    font-style: italic;
+  }
+
+  /* ── CONCLUSIONES ── */
+  #conclusiones {
+    background: linear-gradient(170deg, var(--charcoal) 0%, #3a3830 100%);
+    padding: 7rem 0;
+  }
+  .concl-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 5rem; align-items: start;
+  }
+  .concl-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 4vw, 4rem);
+    font-weight: 300; color: var(--white);
+    line-height: 1.1;
+  }
+  .concl-title em { font-style: italic; color: var(--sand); }
+  .concl-divider {
+    width: 50px; height: 2px; background: var(--sand); margin: 2rem 0;
+  }
+  .concl-points { list-style: none; display: flex; flex-direction: column; gap: 1.5rem; }
+  .concl-points li {
+    display: flex; gap: 1.2rem;
+    color: rgba(250,250,248,0.75);
+    font-size: 0.9rem; line-height: 1.75;
+  }
+  .concl-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem; color: var(--sand); flex-shrink: 0;
+    line-height: 1.2;
+  }
+  .fuentes {
+    margin-top: 2rem; padding: 1.5rem;
+    border: 1px solid rgba(201,185,154,0.2);
+    border-radius: 2px;
+  }
+  .fuentes h4 {
+    font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--sand); margin-bottom: 1rem;
+  }
+  .fuentes ul { list-style: none; }
+  .fuentes ul li {
+    font-size: 0.75rem; color: rgba(250,250,248,0.5);
+    padding: 0.3rem 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .fuentes ul li a { color: var(--sand); text-decoration: none; }
+  .fuentes ul li a:hover { text-decoration: underline; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--charcoal); padding: 2.5rem 3rem;
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid rgba(201,185,154,0.15);
+  }
+  footer p {
+    font-size: 0.72rem; color: rgba(250,250,248,0.35);
+    letter-spacing: 0.08em;
+  }
+
+  /* ── ANIMATIONS ── */
+  .fade-in {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+  .fade-in-delay-1 { transition-delay: 0.1s; }
+  .fade-in-delay-2 { transition-delay: 0.2s; }
+  .fade-in-delay-3 { transition-delay: 0.3s; }
+
+  /* ── PHOTO GRID ── */
+  .photo-strip {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 4px; margin-top: 3rem;
+  }
+  .photo-strip img {
+    width: 100%; height: 280px;
+    object-fit: cover;
+    filter: grayscale(15%);
+    transition: filter 0.4s, transform 0.4s;
+  }
+  .photo-strip img:hover {
+    filter: grayscale(0%);
+    transform: scale(1.02);
+  }
+
+  @media (max-width: 900px) {
+    .intro-grid, .system-grid, .powerroll-grid, .concl-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .func-grid, .rec-grid, .price-grid, .comp-list { grid-template-columns: 1fr; }
+    .photo-strip { grid-template-columns: 1fr 1fr; }
+    nav ul { display: none; }
+    .container { padding: 0 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Riego por Aspersión</div>
+  <ul>
+    <li><a href="#intro">Introducción</a></li>
+    <li><a href="#componentes">Componentes</a></li>
+    <li><a href="#tipos">Sistemas</a></li>
+    <li><a href="#precios">Precios</a></li>
+    <li><a href="#conclusiones">Conclusiones</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <video id="hero-video" autoplay muted loop playsinline>
+    <source src="assets/riego_video.mp4" type="video/mp4">
+  </video>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Sistemas de Riego · Exposición Académica</div>
+    <h1 class="hero-title">Riego por<br><em>Aspersión</em></h1>
+    <p class="hero-subtitle">Fijo · Semiportátil · Power Roll</p>
+    <div class="hero-divider"></div>
+    <div class="hero-meta">
+      <p class="materia">Materia: Sistemas de Riego</p>
+      <p class="materia">Dr. Sergio Zamora Salgado &nbsp;·&nbsp; M. Ramón Murillo Chaidez</p>
+      <p class="names">
+        Daniela Martínez &nbsp;·&nbsp; Luis Guadarrama &nbsp;·&nbsp; Chavira Rodríguez<br>
+        Javier &nbsp;·&nbsp; Bernardo Raymundo Bianchi Rodríguez
+      </p>
+    </div>
+  </div>
+  <div class="scroll-cue">
+    <div class="scroll-line"></div>
+    <span>Deslizar</span>
+  </div>
+</section>
+
+<!-- INTRODUCCIÓN -->
+<section id="intro">
+  <div class="container">
+    <div class="intro-grid">
+      <div class="fade-in">
+        <p class="section-label">01 — Introducción & Historia</p>
+        <h2 class="section-title">El arte de <em>imitar</em> la lluvia</h2>
+        <div class="section-divider"></div>
+        <p class="section-body">
+          El riego por aspersión es una técnica de irrigación que consiste en dispersar agua en forma de pequeñas gotas sobre los cultivos, simulando la lluvia natural. Su desarrollo comenzó a finales del siglo XIX con las primeras patentes de aspersores rotativos, pero fue en el siglo XX cuando se masificó gracias a la industria alumínica y los avances en bombeo.
+        </p>
+        <p class="section-body" style="margin-top:1rem;">
+          A diferencia del riego por inundación, la aspersión permite una aplicación más controlada del agua, evitando encharcamientos, escorrentía y uso excesivo de recursos hídricos. Hoy es uno de los métodos más utilizados en agricultura extensiva, jardines y campos deportivos en todo el mundo.
+        </p>
+        <p class="section-body" style="margin-top:1rem; font-size:0.8rem; color: var(--sand-dark);">
+          Fuente: Agropinos.com · Mundoagricultura.com · Novagric.com
+        </p>
+      </div>
+      <div class="fade-in fade-in-delay-1">
+        <div class="intro-image-wrap">
+          <img src="https://maldonadoslandscape.com/wp-content/uploads/riego-por-aspersion-eficiente.jpg" alt="Campo con sistema de riego por aspersión" loading="lazy">
+          <div class="intro-badge">
+            <div class="num">60%</div>
+            <p>ahorro de agua.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FUNCIONAMIENTO -->
+<section id="funcionamiento">
+  <div class="container">
+    <p class="section-label fade-in">02 — Funcionamiento & Objetivo</p>
+    <h2 class="section-title fade-in">¿Cómo <em>funciona</em>?</h2>
+    <div class="section-divider fade-in"></div>
+    <p class="section-body fade-in">
+      El sistema opera mediante presión hidráulica que impulsa el agua a través de tuberías hasta los aspersores, donde se atomiza en finas gotas que caen uniformemente sobre el suelo.
+    </p>
+    <div class="func-grid">
+      <div class="func-card fade-in">
+        <div class="func-icon">💧</div>
+        <h3>Fuente de agua</h3>
+        <p>La instalación parte de una fuente hídrica: pozo, canal o red presurizada. Una unidad de bombeo eleva la presión necesaria para distribuir el agua por toda la red.</p>
+      </div>
+      <div class="func-card fade-in fade-in-delay-1">
+        <div class="func-icon">🔧</div>
+        <h3>Red hidráulica</h3>
+        <p>Tuberías de PVC o aluminio conducen el agua desde la bomba hasta las laterales de riego. Las válvulas regulan el caudal y la presión en cada zona del cultivo.</p>
+      </div>
+      <div class="func-card fade-in fade-in-delay-2">
+        <div class="func-icon">🌿</div>
+        <h3>Aspersores</h3>
+        <p>Los aspersores giran impulsados por la presión del agua, distribuyendo el riego en forma circular. Su diseño y alcance determina la superficie cubierta y la uniformidad.</p>
+      </div>
+      <div class="func-card fade-in fade-in-delay-3">
+        <div class="func-icon">⚙️</div>
+        <h3>Automatización</h3>
+        <p>Los sistemas modernos cuentan con controladores electrónicos, sensores de humedad y programadores que permiten optimizar el riego de forma precisa y eficiente.</p>
+      </div>
+      <div class="func-card fade-in fade-in-delay-1">
+        <div class="func-icon">🎯</div>
+        <h3>Objetivo principal</h3>
+        <p>Garantizar la disponibilidad hídrica de los cultivos de forma uniforme, reducir el consumo de agua hasta un 40% frente al riego convencional y facilitar la fertilización.</p>
+      </div>
+      <div class="func-card fade-in fade-in-delay-2">
+        <div class="func-icon">📐</div>
+        <h3>Diseño técnico</h3>
+        <p>Cada instalación requiere un análisis del terreno, tipo de cultivo y caudal disponible para definir la ubicación óptima de los componentes y garantizar cobertura uniforme.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPONENTES -->
+<section id="componentes">
+  <div class="container">
+    <p class="section-label fade-in">03 — Componentes del Sistema</p>
+    <h2 class="section-title fade-in">Anatomía de un <em>sistema</em> de aspersión</h2>
+    <div class="section-divider fade-in"></div>
+    <div class="comp-list">
+      <div class="comp-item fade-in">
+        <div class="comp-num">01</div>
+        <div>
+          <h4>Fuente de agua</h4>
+          <p>Pozo profundo, canal de riego, presa o red municipal. El origen determina la calidad del agua y el nivel de filtración requerido.</p>
+        </div>
+      </div>
+      <div class="comp-item fade-in fade-in-delay-1">
+        <div class="comp-num">02</div>
+        <div>
+          <h4>Grupo de bombeo</h4>
+          <p>Bomba centrífuga o de turbina que eleva la presión del agua al nivel necesario para los aspersores (generalmente 2–6 kg/cm²).</p>
+        </div>
+      </div>
+      <div class="comp-item fade-in fade-in-delay-2">
+        <div class="comp-num">03</div>
+        <div>
+          <h4>Cabezal de riego</h4>
+          <p>Incluye filtros (malla, anillas o arena), inyector de fertilizantes y válvulas de control general del sistema.</p>
+        </div>
+      </div>
+      <div class="comp-item fade-in fade-in-delay-3">
+        <div class="comp-num">04</div>
+        <div>
+          <h4>Tubería principal</h4>
+          <p>Conducción de PVC enterrada o aluminio superficial que lleva el agua desde la bomba hasta las tuberías secundarias.</p>
+        </div>
+      </div>
+      <div class="comp-item fade-in">
+        <div class="comp-num">05</div>
+        <div>
+          <h4>Tuberías laterales</h4>
+          <p>Ramales que distribuyen el agua hacia los aspersores. En sistemas portátiles son de aluminio con acoples rápidos para fácil desplazamiento.</p>
+        </div>
+      </div>
+      <div class="comp-item fade-in fade-in-delay-1">
+        <div class="comp-num">06</div>
+        <div>
+          <h4>Hidrantes / bocas de riego</h4>
+          <p>Tomas de agua ubicadas en la tubería principal a intervalos regulares, donde se conectan las tuberías laterales.</p>
+        </div>
+      </div>
+      <div class="comp-item fade-in fade-in-delay-2">
+        <div class="comp-num">07</div>
+        <div>
+          <h4>Aspersores</h4>
+          <p>Emisores que atomiza el agua en gotas finas. Existen de impacto, rotatorios, emergentes y de alcance variable según el cultivo.</p>
+        </div>
+      </div>
+      <div class="comp-item fade-in fade-in-delay-3">
+        <div class="comp-num">08</div>
+        <div>
+          <h4>Válvulas y controlador</h4>
+          <p>Electroválvulas y programadores que automatizan el riego por zonas, horarios y frecuencias según las necesidades del cultivo.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IMAGEN ALUSIVA -->
+<section id="imagen-alusiva">
+  <div class="alusiva-wrap">
+    <img src="https://img.freepik.com/fotos-premium/riego-plantaciones-riego-aspersion-cultivos-horticolas_641010-33622.jpg?w=2000" alt="Vista aérea de campo irrigado">
+    <div class="alusiva-text fade-in">
+      <h2>"El agua es el <em>motor</em><br>de la naturaleza"</h2>
+      <p>— Leonardo da Vinci</p>
+      <p style="margin-top:1.5rem;">
+        Los sistemas de riego por aspersión representan la solución más versátil para irrigar cultivos extensivos, adaptándose a la orografía del terreno y optimizando el uso del recurso hídrico más valioso del planeta.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- TIPOS -->
+<section id="tipos">
+  <div class="container">
+    <p class="section-label fade-in">04 — Clasificación</p>
+    <h2 class="section-title fade-in">Tipos de sistemas<br><em>de riego</em> por aspersión</h2>
+    <div class="section-divider fade-in"></div>
+    <div class="tipos-intro">
+      <p class="section-body fade-in">
+        Los sistemas de aspersión se clasifican según su movilidad y grado de mecanización. Cada tipo responde a condiciones específicas de terreno, cultivo y presupuesto, desde instalaciones permanentes hasta equipos completamente autopropulsados.
+      </p>
+    </div>
+    <div class="photo-strip fade-in">
+      <img src="https://tse2.mm.bing.net/th/id/OIP.HdB8FkZn484BZszbWnu1lwHaFj?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" alt="Riego fijo" loading="lazy">
+      <img src="https://th.bing.com/th/id/R.a0892db922553322bdd50cf326598c57?rik=Hgl2NhIDntY7SQ&riu=http%3a%2f%2ffabianisrl.com.ar%2fwp-content%2fuploads%2f2013%2f03%2fAla-portatil-de-riego-en-PVC-300-x-40-mts.jpg&ehk=hTLQaYAweANYzjJEMGA3Z6%2bIV7JejeyU79PfqPbHvpk%3d&risl=&pid=ImgRaw&r=0" alt="Riego semiportátil" loading="lazy">
+      <img src="https://tse4.mm.bing.net/th/id/OIP.7lU7nEsaCpKGyjPmyFjtvQHaEL?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" alt="Riego mecanizado" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<!-- SISTEMA FIJO -->
+<div class="system-section">
+  <div class="container">
+    <div class="system-grid">
+      <div class="system-image fade-in">
+        <img src="https://tse2.mm.bing.net/th/id/OIP.HdB8FkZn484BZszbWnu1lwHaFj?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" alt="Sistema de riego fijo" loading="lazy">
+      </div>
+      <div class="fade-in fade-in-delay-1">
+        <p class="system-tag">Sistema 01</p>
+        <h3 class="system-title">Riego por Aspersión<br><em>Fijo</em></h3>
+        <p class="system-desc">
+          En el sistema fijo, tanto la tubería principal como las tuberías laterales y los aspersores permanecen en una posición fija durante toda la temporada o de manera permanente. La red puede ser enterrada o superficial. Es ideal para cultivos perennes o zonas donde la configuración del cultivo no cambia con frecuencia.
+        </p>
+        <ul class="system-features">
+          <li>Tuberías pueden ser enterradas (permanentes) o superficiales (temporales)</li>
+          <li>Aspersores montados en vástagos fijos o emergentes</li>
+          <li>Fácil automatización mediante electroválvulas y programadores</li>
+          <li>Menor mano de obra una vez instalado el sistema</li>
+          <li>Alta inversión inicial, pero mínimo mantenimiento operativo</li>
+          <li>Adecuado para césped, hortalizas y cultivos de campo estables</li>
+        </ul>
+        <p style="font-size:0.75rem; color:var(--sand-dark); margin-top:1.5rem;">
+          Fuente: grupohidraulica.com · novagric.com
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SISTEMA SEMIPORTÁTIL -->
+<div class="system-section">
+  <div class="container">
+    <div class="system-grid reverse">
+      <div class="system-image fade-in">
+        <img src="https://th.bing.com/th/id/R.a0892db922553322bdd50cf326598c57?rik=Hgl2NhIDntY7SQ&riu=http%3a%2f%2ffabianisrl.com.ar%2fwp-content%2fuploads%2f2013%2f03%2fAla-portatil-de-riego-en-PVC-300-x-40-mts.jpg&ehk=hTLQaYAweANYzjJEMGA3Z6%2bIV7JejeyU79PfqPbHvpk%3d&risl=&pid=ImgRaw&r=0" alt="Sistema de riego semiportátil" loading="lazy">
+      </div>
+      <div class="fade-in fade-in-delay-1">
+        <p class="system-tag">Sistema 02</p>
+        <h3 class="system-title">Riego por Aspersión<br><em>Semiportátil</em></h3>
+        <p class="system-desc">
+          El sistema semiportátil combina una tubería principal fija con laterales desmontables que se trasladan manualmente de posición en posición. Esta flexibilidad lo convierte en una solución económicamente accesible sin sacrificar la cobertura total del terreno.
+        </p>
+        <ul class="system-features">
+          <li>Tubería principal fija; laterales de aluminio con acoples rápidos</li>
+          <li>Las tuberías laterales se desplazan manualmente a nuevas posiciones</li>
+          <li>Requiere mayor mano de obra que el sistema fijo</li>
+          <li>Inversión inicial menor; ideal para parcelas medianas</li>
+          <li>Compatible con cañones viajeros y alas de montaje</li>
+          <li>Eficiente en cultivos extensivos como cereales y forrajes</li>
+        </ul>
+        <p style="font-size:0.75rem; color:var(--sand-dark); margin-top:1.5rem;">
+          Fuente: agrodesguaces.com · grupochamartin.com
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- POWER ROLL / SIDE ROLL -->
+<div class="powerroll-section">
+  <div class="container">
+    <div class="powerroll-grid">
+     <div class="powerroll-image fade-in">
+  <video autoplay muted loop playsinline style="width:100%; height:420px; object-fit:cover; border-radius:2px;">
+    <source src="assets/power_roll.mp4" type="video/mp4">
+  </video>
+</div>
+      <div class="powerroll-content fade-in fade-in-delay-1">
+        <p class="system-tag">Sistema 03 — Mecanizado</p>
+        <h3 class="system-title">Sistema<br><em>Power Roll</em><br>(Side Roll)</h3>
+        <p class="system-desc">
+          El Power Roll —conocido también como Side Roll o Lateral Roll— es un sistema de riego por aspersión mecanizado donde la tubería lateral funciona como eje de grandes ruedas metálicas. Tras completar el riego en una posición, un motor integrado rueda toda la línea hacia la siguiente posición de forma autónoma.
+        </p>
+        <ul class="system-features">
+          <li>Tubería de aluminio de 4" actúa como eje de ruedas de acero galvanizado</li>
+          <li>Motor de 8 HP desplaza el sistema entre posiciones (cada 18 m)</li>
+          <li>Válvulas drenantes automáticas protegen el sistema al detener la bomba</li>
+          <li>Acoples de aluminio "Die Cast" de alta presión con rápido ensamblaje</li>
+          <li>Manguera flexible de 4" x 6 m conecta hidrante al sistema</li>
+          <li>No requiere personal técnico especializado para su operación</li>
+          <li>Tiempo estimado de cambio de posición: 20 minutos</li>
+          <li>Efectivo en la mayoría de cultivos hasta 1.20 m de altura</li>
+        </ul>
+        <div class="pr-imagen-extra fade-in" style="
+  margin-top: 2rem;
+  overflow: hidden;
+  border-radius: 2px;
+">
+  <img 
+    src="http://www.irridelco.mx/img/productos/sideroll/operacion_sideroll.gif" 
+    alt="Operación Power Roll"
+    class="img-slide"
+    style="
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+      transform: translateX(-40px);
+      opacity: 0;
+      transition: transform 0.9s cubic-bezier(0.25,0.8,0.25,1), opacity 0.9s ease;
+      border-radius: 2px;
+    "
+  >
+</div>
+        <p style="font-size:0.75rem; color:rgba(250,250,248,0.45); margin-top:1.5rem;">
+          Fuente: irridelco.mx
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RECOMENDACIONES -->
+<section id="recomendaciones">
+  <div class="container">
+    <p class="section-label fade-in">05 — Recomendaciones</p>
+    <h2 class="section-title fade-in">Recomendaciones<br><em>generales</em> y mantenimiento</h2>
+    <div class="section-divider fade-in"></div>
+    <div class="rec-grid">
+      <div class="rec-card fade-in">
+        <h4>🌙 Operación eficiente</h4>
+        <ul>
+          <li>Regar en horas de menor viento y temperatura (madrugada o tarde)</li>
+          <li>Verificar que la separación entre aspersores no supere el 60% del diámetro de alcance</li>
+          <li>Calibrar la presión de trabajo según especificaciones del aspersor</li>
+          <li>Programar riegos cortos y frecuentes en vez de largos e infrecuentes</li>
+          <li>Monitorear la humedad del suelo para evitar excesos</li>
+        </ul>
+      </div>
+      <div class="rec-card fade-in fade-in-delay-1">
+        <h4>🔩 Mantenimiento periódico</h4>
+        <ul>
+          <li>Limpiar filtros al inicio y final de cada temporada de riego</li>
+          <li>Revisar aspersores en busca de obstrucciones o desgaste en toberas</li>
+          <li>Lubricar juntas y sellos de la bomba según manual del fabricante</li>
+          <li>Reemplazar válvulas drenantes y juntas de goma deterioradas</li>
+          <li>Purgar el sistema al final de la temporada para evitar daños por heladas</li>
+        </ul>
+      </div>
+      <div class="rec-card fade-in fade-in-delay-2">
+        <h4>📊 Buenas prácticas</h4>
+        <ul>
+          <li>Realizar un diseño agronómico previo con mapa del terreno y cultivo</li>
+          <li>Instalar manómetros en puntos clave para monitorear la presión</li>
+          <li>Usar agua de calidad adecuada; el exceso de cal obstruye los aspersores</li>
+          <li>Verificar la uniformidad del riego periódicamente con pluviómetros</li>
+          <li>Considerar sistemas de fertirrigación integrados desde el diseño</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRECIOS -->
+<section id="precios">
+  <div class="container">
+    <p class="section-label fade-in">06 — Inversión</p>
+    <h2 class="section-title fade-in">Precios de los<br><em>sistemas</em> de riego</h2>
+    <div class="section-divider fade-in"></div>
+    <p class="section-body fade-in">
+      El costo de un sistema de riego por aspersión varía según el tipo de instalación, el área a cubrir y el grado de automatización. A continuación, una referencia comparativa de precios aproximados.
+    </p>
+    <div class="price-grid">
+      <div class="price-card fade-in">
+        <p class="price-type">Sistema Fijo</p>
+        <h3 class="price-name">Aspersión Fija</h3>
+        <div class="price-amount">$12–15</div>
+        <p class="price-unit">por m² instalado (USD aprox.)</p>
+        <ul class="price-features">
+          <li>Tuberías enterradas de PVC</li>
+          <li>Aspersores emergentes o en vástago</li>
+          <li>Controlador básico incluido</li>
+          <li>~$1,500–1,600 USD/ha (sin bomba)</li>
+          <li>Ideal para superficies &lt; 5 ha</li>
+        </ul>
+      </div>
+      <div class="price-card featured fade-in fade-in-delay-1">
+        <p class="price-type">Sistema Semiportátil</p>
+        <h3 class="price-name">Cobertura Aluminio</h3>
+        <div class="price-amount">$800–1,200</div>
+        <p class="price-unit">USD por hectárea (equipo)</p>
+        <ul class="price-features">
+          <li>Tubería de aluminio 12×15 m</li>
+          <li>Acoples rápidos de palanca</li>
+          <li>Aspersores intercambiables</li>
+          <li>Menor inversión inicial</li>
+          <li>Óptimo para 5–20 ha</li>
+        </ul>
+      </div>
+      <div class="price-card fade-in fade-in-delay-2">
+        <p class="price-type">Power Roll / Side Roll</p>
+        <h3 class="price-name">Sistema Mecanizado</h3>
+        <div class="price-amount">$30,000+</div>
+        <p class="price-unit">MXN por equipo completo</p>
+        <ul class="price-features">
+          <li>Motor de 8 HP integrado</li>
+          <li>Tubería aluminio 2"×6 m</li>
+          <li>Ruedas de acero galvanizado</li>
+          <li>Manguera flexible 4"×6 m</li>
+          <li>Ideal para superficies &gt; 10 ha</li>
+        </ul>
+      </div>
+    </div>
+    <p class="price-source fade-in">
+      Referencias de precios: habitissimo.com.mx · traxco.es · irridelco.mx · cronoshare.com<br>
+      Los precios son estimados y pueden variar según región, proveedor y especificaciones del proyecto.
+    </p>
+  </div>
+</section>
+
+<!-- CONCLUSIONES -->
+<section id="conclusiones">
+  <div class="container">
+    <div class="concl-grid">
+      <div class="fade-in">
+        <p class="section-label" style="color:var(--sand);">07 — Conclusiones</p>
+        <h2 class="concl-title">El agua, bien<br><em>distribuida</em>,<br>transforma.</h2>
+        <div class="concl-divider"></div>
+        <p style="color:rgba(250,250,248,0.6); font-size:0.9rem; line-height:1.8;">
+          El riego por aspersión representa una de las herramientas más poderosas de la agricultura moderna para optimizar el uso del agua frente a los desafíos del cambio climático y la escasez hídrica.
+        </p>
+      </div>
+      <div class="fade-in fade-in-delay-1">
+        <ol class="concl-points">
+          <li>
+            <span class="concl-num">1.</span>
+            <span>El sistema de riego por aspersión <strong style="color:var(--sand);">fijo</strong> ofrece la mayor comodidad operativa para cultivos permanentes, con alta inversión inicial pero mínimo mantenimiento y total automatización.</span>
+          </li>
+          <li>
+            <span class="concl-num">2.</span>
+            <span>El sistema <strong style="color:var(--sand);">semiportátil</strong> equilibra costo y cobertura, siendo la opción más económica y adaptable para parcelas medianas y cultivos de temporada.</span>
+          </li>
+          <li>
+            <span class="concl-num">3.</span>
+            <span>El <strong style="color:var(--sand);">Power Roll</strong> elimina la mano de obra de desplazamiento manual, mecanizando el movimiento del lateral en 20 minutos, y es la mejor solución para grandes superficies con cultivos de baja altura.</span>
+          </li>
+          <li>
+            <span class="concl-num">4.</span>
+            <span>En conjunto, la aspersión reduce el consumo de agua hasta un <strong style="color:var(--sand);">40–60%</strong> frente al riego por inundación, mejora el microclima del cultivo y facilita la aplicación simultánea de fertilizantes.</span>
+          </li>
+          <li>
+            <span class="concl-num">5.</span>
+            <span>La selección del sistema adecuado depende del tipo de cultivo, topografía del terreno, disponibilidad hídrica y presupuesto disponible; siempre se recomienda un diseño agronómico especializado previo a la instalación.</span>
+          </li>
+        </ol>
+        <div class="fuentes" style="margin-top:2.5rem;">
+          <h4>Literatura citada</h4>
+          <ul>
+            <li><a href="https://www.agropinos.com/blog/sistema-de-riego-por-aspersion" target="_blank">Agropinos.com — Riego por aspersión: fundamentos técnicos</a></li>
+            <li><a href="https://mundoagricultura.com/sistemas-de-riego/sistema-de-riego-por-aspersion/" target="_blank">Mundoagricultura.com — Componentes y tipos de aspersión</a></li>
+            <li><a href="https://novagric.com/riego/riego-por-aspersion/" target="_blank">Novagric.com — Riego por aspersión</a></li>
+            <li><a href="http://www.irridelco.mx/side_roll.html" target="_blank">Irridelco.mx — Side Roll / Power Roll</a></li>
+            <li><a href="https://grupohidraulica.com/noticias/2022/05/23/riego-por-aspersion-clasificacion-componentes-ventajas/" target="_blank">GrupoHidraulica.com — Clasificación y ventajas</a></li>
+            <li><a href="https://www.traxco.es/blog/tecnologia-del-riego/coste-sistema-de-riego" target="_blank">Traxco.es — Costes de sistemas de riego</a></li>
+            <li><a href="https://equipos-hidraulicos.com/blog/que-es-sistema-de-riego-por-aspersion/" target="_blank">Equipos-hidraulicos.com — ¿Cómo funciona el sistema?</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Sistemas de Riego &nbsp;·&nbsp; Riego por Aspersión &nbsp;·&nbsp; 2026</p>
+  <p>Dr. Sergio Zamora Salgado &nbsp;·&nbsp; M. Ramón Murillo Chaidez</p>
+</footer>
+
+<script>
+  // Intersection Observer for fade-in
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // Nav scroll effect
+  window.addEventListener('scroll', () => {
+    const nav = document.querySelector('nav');
+    if (window.scrollY > 80) {
+      nav.style.padding = '0.8rem 3rem';
+      nav.style.boxShadow = '0 4px 20px rgba(0,0,0,0.06)';
+    } else {
+      nav.style.padding = '1.2rem 3rem';
+      nav.style.boxShadow = 'none';
+    }
+  });
+</script>
+<script>
+  const imgSlide = document.querySelector('.img-slide');
+  const imgObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.transform = 'translateX(0)';
+        entry.target.style.opacity = '1';
+      }
+    });
+  }, { threshold: 0.3 });
+
+  if (imgSlide) imgObserver.observe(imgSlide);
+</script>
+</body>
+
+</html>
